@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starbucks Dubai | AI Operations Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="" />
+
+</head>
+<body>
+    <!-- Header with Real-time Status -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="header-brand">
+                    <div class="logo-container">
+                        <img src="starbucks.png" alt="Starbucks Dubai" class="logo">
+                        <div class="brand-text">
+                            <h1 class="app-title">
+                                <span class="ai-badge">AI</span> Operations Dashboard
+                            </h1>
+                            <h2 class="app-subtitle">Dubai Mall • Real-time Store Analytics & Optimization</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-status">
+                    <div class="status-indicator">
+                        <div class="status-dot active"></div>
+                        <span>Live Data Streaming</span>
+                        <div class="latency">45ms</div>
+                    </div>
+                    <div class="last-updated">
+                        <i class="fas fa-clock"></i>
+                        Last updated: <span id="updateTime">--:--:--</span> GST
+                    </div>
+                    <button class="emergency-btn">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Emergency Protocol
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-metrics">
+                <div class="metric-pill">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="metric-value" id="totalOrders">1,247</span>
+                    <span class="metric-label">Today's Orders</span>
+                </div>
+                <div class="metric-pill">
+                    <i class="fas fa-users"></i>
+                    <span class="metric-value" id="activeCustomers">42</span>
+                    <span class="metric-label">Active Customers</span>
+                </div>
+                <div class="metric-pill">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span class="metric-value">AED 24,850</span>
+                    <span class="metric-label">Revenue Today</span>
+                </div>
+                <div class="metric-pill">
+                    <i class="fas fa-bolt"></i>
+                    <span class="metric-value" id="ordersPerMin">8.4</span>
+                    <span class="metric-label">Orders/Min</span>
+                </div>
+                <div class="metric-pill positive">
+                    <i class="fas fa-smile"></i>
+                    <span class="metric-value" id="liveSentiment">8.5</span>
+                    <span class="metric-label">Sentiment</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Real-time Operations Dashboard -->
+        <section class="operations-section">
+            <div class="section-header">
+                <div class="header-left">
+                    <h3><i class="fas fa-tachometer-alt"></i> Operations Dashboard</h3>
+                    <p>Live monitoring & performance analytics</p>
+                </div>
+                <div class="header-actions">
+                    <div class="time-selector">
+                        <button class="time-btn active">Real-time</button>
+                        <button class="time-btn">Today</button>
+                        <button class="time-btn">Week</button>
+                        <button class="time-btn">Month</button>
+                    </div>
+                    <button class="export-btn">
+                        <i class="fas fa-file-export"></i> Export Report
+                    </button>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Order Activity Stream -->
+                <div class="dashboard-card wide">
+                    <div class="card-header">
+                        <h4><i class="fas fa-stream"></i> Live Order Stream</h4>
+                        <div class="card-controls">
+                            <div class="speed-control">
+                                <span>Speed:</span>
+                                <button id="speedDown" class="speed-btn"><i class="fas fa-minus"></i></button>
+                                <span id="speedValue" class="speed-value">1x</span>
+                                <button id="speedUp" class="speed-btn"><i class="fas fa-plus"></i></button>
+                            </div>
+                            <button id="pauseStream" class="control-btn">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                        </div>
+                    </div>
+                    <div class="order-stream-container">
+                        <div class="order-stream" id="orderStream">
+                            <!-- Orders will be dynamically added here -->
+                        </div>
+                        <div class="stream-stats">
+                            <div class="stream-stat">
+                                <span class="stat-label">Avg Order Value</span>
+                                <span class="stat-value">AED 24.50</span>
+                            </div>
+                            <div class="stream-stat">
+                                <span class="stat-label">Peak Hour</span>
+                                <span class="stat-value">5-7 PM</span>
+                            </div>
+                            <div class="stream-stat">
+                                <span class="stat-label">Mobile Orders</span>
+                                <span class="stat-value">68%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Metrics -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-chart-line"></i> Performance Metrics</h4>
+                        <div class="metric-trend positive">+5.2%</div>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="metric-info">
+                                <div class="metric-value" id="avgWaitTime">4.2</div>
+                                <div class="metric-label">Avg Wait Time</div>
+                                <div class="metric-detail">Target: <3.5 min</div>
+                            </div>
+                            <div class="metric-progress">
+                                <div class="progress-bar" id="waitTimeBar" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="metric-info">
+                                <div class="metric-value">92%</div>
+                                <div class="metric-label">Order Accuracy</div>
+                                <div class="metric-detail">+2% from yesterday</div>
+                            </div>
+                            <div class="metric-progress">
+                                <div class="progress-bar" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-recycle"></i>
+                            </div>
+                            <div class="metric-info">
+                                <div class="metric-value">78%</div>
+                                <div class="metric-label">Table Turnover</div>
+                                <div class="metric-detail">30 min avg</div>
+                            </div>
+                            <div class="metric-progress">
+                                <div class="progress-bar" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Staff Allocation -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-users-cog"></i> Staff Allocation</h4>
+                        <div class="staff-count">8 Active</div>
+                    </div>
+                    <div class="staff-grid">
+                        <div class="staff-card">
+                            <div class="staff-role">Barista</div>
+                            <div class="staff-count">4</div>
+                            <div class="staff-status active">Optimal</div>
+                        </div>
+                        <div class="staff-card">
+                            <div class="staff-role">Cashier</div>
+                            <div class="staff-count">2</div>
+                            <div class="staff-status warning">-1 needed</div>
+                        </div>
+                        <div class="staff-card">
+                            <div class="staff-role">Supervisor</div>
+                            <div class="staff-count">1</div>
+                            <div class="staff-status active">Present</div>
+                        </div>
+                        <div class="staff-card">
+                            <div class="staff-role">Cleaning</div>
+                            <div class="staff-count">1</div>
+                            <div class="staff-status active">Optimal</div>
+                        </div>
+                    </div>
+                    <div class="staff-recommendation">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Add 1 cashier during 5-7 PM peak</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI-Powered Insights -->
+        <section class="insights-section">
+            <div class="section-header">
+                <h3><i class="fas fa-brain"></i> AI Analytics & Predictions</h3>
+                <p>Predictive insights and optimization recommendations</p>
+            </div>
+            
+            <div class="insights-grid">
+                <!-- Sales Predictions -->
+                <div class="insight-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="card-title">
+                            <h4>Revenue Forecast</h4>
+                            <p class="card-subtitle">Next 4 hours</p>
+                        </div>
+                        <div class="confidence-badge">94% accuracy</div>
+                    </div>
+                    <div class="prediction-chart">
+                        <div class="prediction-bar" style="height: 65%;" data-hour="Now" data-value="AED 1,240">
+                            <div class="bar-label">Now</div>
+                        </div>
+                        <div class="prediction-bar" style="height: 85%;" data-hour="+1h" data-value="AED 1,620">
+                            <div class="bar-label">+1h</div>
+                        </div>
+                        <div class="prediction-bar" style="height: 95%;" data-hour="+2h" data-value="AED 1,810">
+                            <div class="bar-label">+2h</div>
+                        </div>
+                        <div class="prediction-bar" style="height: 78%;" data-hour="+3h" data-value="AED 1,520">
+                            <div class="bar-label">+3h</div>
+                        </div>
+                        <div class="prediction-bar" style="height: 60%;" data-hour="+4h" data-value="AED 1,180">
+                            <div class="bar-label">+4h</div>
+                        </div>
+                    </div>
+                    <div class="prediction-details">
+                        <div class="prediction-item">
+                            <span class="prediction-label">Peak Revenue:</span>
+                            <span class="prediction-value">AED 1,810 (+46%)</span>
+                        </div>
+                        <div class="prediction-item">
+                            <span class="prediction-label">Peak Time:</span>
+                            <span class="prediction-value">6:00 PM - 7:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Analytics -->
+                <div class="insight-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-coffee"></i>
+                        </div>
+                        <div class="card-title">
+                            <h4>Product Performance</h4>
+                            <p class="card-subtitle">Top 5 items</p>
+                        </div>
+                    </div>
+                    <div class="product-list" id="productList">
+                        <!-- Product items will be added here -->
+                    </div>
+                    <div class="product-insights">
+                        <div class="insight-item">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>Iced Cardamom Latte sales up 24%</span>
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-percentage"></i>
+                            <span>45% profit margin on seasonal drinks</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventory Alert -->
+                <div class="insight-card alert">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="card-title">
+                            <h4>Inventory Alert</h4>
+                            <p class="card-subtitle">Low stock items</p>
+                        </div>
+                        <div class="alert-badge">3 items</div>
+                    </div>
+                    <div class="inventory-list">
+                        <div class="inventory-item critical">
+                            <div class="item-info">
+                                <span class="item-name">Oat Milk</span>
+                                <span class="item-stock">12 units left</span>
+                            </div>
+                            <div class="item-detail">Will last 4.2 hours</div>
+                        </div>
+                        <div class="inventory-item warning">
+                            <div class="item-info">
+                                <span class="item-name">Caramel Syrup</span>
+                                <span class="item-stock">18 units left</span>
+                            </div>
+                            <div class="item-detail">Will last 8 hours</div>
+                        </div>
+                        <div class="inventory-item warning">
+                            <div class="item-info">
+                                <span class="item-name">Vanilla Powder</span>
+                                <span class="item-stock">22 units left</span>
+                            </div>
+                            <div class="item-detail">Will last 10 hours</div>
+                        </div>
+                    </div>
+                    <button class="order-btn">
+                        <i class="fas fa-truck"></i> Place Auto Order
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Store Visualization -->
+        <section class="visualization-section">
+            <div class="section-header">
+                <h3><i class="fas fa-store"></i> Store Visualization & Heatmap</h3>
+                <p>Real-time customer flow and hotspot analysis</p>
+            </div>
+            
+            <div class="visualization-container">
+                <div class="store-layout">
+                    <div class="layout-header">
+                        <div class="layout-title">Dubai Mall Store Layout</div>
+                        <div class="layout-controls">
+                            <button class="view-btn active" data-view="heatmap">
+                                <i class="fas fa-fire"></i> Heatmap
+                            </button>
+                            <button class="view-btn" data-view="traffic">
+                                <i class="fas fa-people-arrows"></i> Traffic
+                            </button>
+                            <button class="view-btn" data-view="efficiency">
+                                <i class="fas fa-bolt"></i> Efficiency
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="store-map">
+                        <!-- Store Areas -->
+                        <div class="store-area entrance" style="top: 10%; left: 20%;">
+                            <div class="area-label">Entrance</div>
+                            <div class="area-metric">42/min</div>
+                            <div class="area-heat high"></div>
+                        </div>
+                        
+                        <div class="store-area ordering" style="top: 30%; left: 40%;">
+                            <div class="area-label">Order Counter</div>
+                            <div class="area-metric">8.4/min</div>
+                            <div class="area-heat critical">
+                                <div class="hotspot-alert">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    Bottleneck
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="store-area pickup" style="top: 30%; left: 70%;">
+                            <div class="area-label">Pickup Zone</div>
+                            <div class="area-metric">92% efficiency</div>
+                            <div class="area-heat medium"></div>
+                        </div>
+                        
+                        <div class="store-area seating" style="top: 60%; left: 30%;">
+                            <div class="area-label">Seating Area</div>
+                            <div class="area-metric">78% occupied</div>
+                            <div class="area-heat medium"></div>
+                        </div>
+                        
+                        <div class="store-area restroom" style="top: 60%; left: 70%;">
+                            <div class="area-label">Restroom</div>
+                            <div class="area-metric">Busy</div>
+                            <div class="area-heat low"></div>
+                        </div>
+                        
+                        <!-- Customer Dots -->
+                        <div class="customer-dot" style="top: 15%; left: 25%;"></div>
+                        <div class="customer-dot" style="top: 18%; left: 28%;"></div>
+                        <div class="customer-dot" style="top: 35%; left: 42%;"></div>
+                        <div class="customer-dot" style="top: 32%; left: 45%;"></div>
+                        <div class="customer-dot" style="top: 38%; left: 44%;"></div>
+                        <div class="customer-dot" style="top: 65%; left: 35%;"></div>
+                        <div class="customer-dot" style="top: 62%; left: 40%;"></div>
+                        <div class="customer-dot" style="top: 33%; left: 72%;"></div>
+                        <div class="customer-dot" style="top: 35%; left: 75%;"></div>
+                        
+                        <!-- Staff Positions -->
+                        <div class="staff-position barista" style="top: 32%; left: 43%;">
+                            <div class="staff-tooltip">Barista 1<br>Processing</div>
+                        </div>
+                        <div class="staff-position cashier" style="top: 34%; left: 46%;">
+                            <div class="staff-tooltip">Cashier 1<br>Taking Order</div>
+                        </div>
+                        <div class="staff-position supervisor" style="top: 50%; left: 50%;">
+                            <div class="staff-tooltip">Supervisor<br>Monitoring</div>
+                        </div>
+                    </div>
+                    
+                    <div class="store-metrics">
+                        <div class="store-metric">
+                            <div class="metric-value">42</div>
+                            <div class="metric-label">Current Customers</div>
+                        </div>
+                        <div class="store-metric">
+                            <div class="metric-value">4.2min</div>
+                            <div class="metric-label">Avg Wait Time</div>
+                        </div>
+                        <div class="store-metric">
+                            <div class="metric-value">78%</div>
+                            <div class="metric-label">Seat Occupancy</div>
+                        </div>
+                        <div class="store-metric">
+                            <div class="metric-value">92%</div>
+                            <div class="metric-label">Order Accuracy</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="optimization-panel">
+                    <h4><i class="fas fa-magic"></i> AI Optimization Suggestions</h4>
+                    <div class="suggestion-list">
+                        <div class="suggestion-item high-impact">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h5>Add Cashier at Order Counter</h5>
+                                <p>Reduce wait times by 2.3 minutes during peak hours</p>
+                                <div class="suggestion-impact">
+                                    <span class="impact-tag">High Impact</span>
+                                    <span class="impact-value">+15% efficiency</span>
+                                </div>
+                            </div>
+                            <button class="implement-btn">
+                                <i class="fas fa-play"></i> Implement
+                            </button>
+                        </div>
+                        
+                        <div class="suggestion-item medium-impact">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-arrows-alt-h"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h5>Rearrange Pickup Station</h5>
+                                <p>Move pickup 2 meters left to reduce congestion</p>
+                                <div class="suggestion-impact">
+                                    <span class="impact-tag">Medium Impact</span>
+                                    <span class="impact-value">+8% flow</span>
+                                </div>
+                            </div>
+                            <button class="implement-btn">
+                                <i class="fas fa-play"></i> Implement
+                            </button>
+                        </div>
+                        
+                        <div class="suggestion-item low-impact">
+                            <div class="suggestion-icon">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <div class="suggestion-content">
+                                <h5>Promote Iced Cardamom Latte</h5>
+                                <p>45% profit margin, currently 24% of orders</p>
+                                <div class="suggestion-impact">
+                                    <span class="impact-tag">Revenue Boost</span>
+                                    <span class="impact-value">+12% sales</span>
+                                </div>
+                            </div>
+                            <button class="implement-btn">
+                                <i class="fas fa-play"></i> Implement
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Assistant -->
+        <section class="assistant-section">
+            <div class="section-header">
+                <h3><i class="fas fa-robot"></i> AI Store Assistant</h3>
+                <p>Get real-time insights and recommendations</p>
+            </div>
+            
+            <div class="assistant-container">
+                <div class="chat-interface">
+                    <div class="chat-header">
+                        <div class="chat-title">
+                            <div class="ai-avatar">
+                                <i class="fas fa-mug-hot"></i>
+                            </div>
+                            <div>
+                                <h4>Starbucks AI Assistant</h4>
+                                <p>Always learning • Real-time insights</p>
+                            </div>
+                        </div>
+                        <div class="chat-stats">
+                            <div class="stat">
+                                <span class="stat-value">0.8s</span>
+                                <span class="stat-label">Avg Response</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">94%</span>
+                                <span class="stat-label">Accuracy</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-history" id="chatHistory">
+                        <div class="message ai-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-mug-hot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>Hello! I'm your Starbucks AI assistant. I can analyze store performance, predict trends, and suggest optimizations. How can I help you today?</p>
+                                <div class="message-time">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <button class="quick-action" onclick="askQuestion('performance')">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Store Performance</span>
+                        </button>
+                        <button class="quick-action" onclick="askQuestion('trends')">
+                            <i class="fas fa-trending-up"></i>
+                            <span>Today's Trends</span>
+                        </button>
+                        <button class="quick-action" onclick="askQuestion('staffing')">
+                            <i class="fas fa-users"></i>
+                            <span>Staffing Advice</span>
+                        </button>
+                        <button class="quick-action" onclick="askQuestion('inventory')">
+                            <i class="fas fa-box"></i>
+                            <span>Inventory Status</span>
+                        </button>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <input type="text" 
+                               id="chatInput" 
+                               placeholder="Ask about store operations, predictions, or optimizations..."
+                               onkeypress="handleChatInput(event)">
+                        <button class="send-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <button class="voice-btn">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="insight-panel">
+                    <h4><i class="fas fa-lightbulb"></i> Live Insights</h4>
+                    <div class="insight-feed" id="insightFeed">
+                        <div class="insight-item new">
+                            <div class="insight-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h5>Order Counter Bottleneck</h5>
+                                <p>Wait times increasing at main order counter. Current avg: 4.2min</p>
+                                <div class="insight-time">2 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h5>Seasonal Drink Popularity</h5>
+                                <p>Iced Cardamom Latte orders up 24% vs yesterday</p>
+                                <div class="insight-time">15 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h5>Staff Optimization Ready</h5>
+                                <p>AI suggests adding 1 cashier from 4-6 PM</p>
+                                <div class="insight-time">30 minutes ago</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-stats">
+                        <div class="insight-stat">
+                            <span class="stat-value" id="totalInsights">0</span>
+                            <span class="stat-label">Insights Today</span>
+                        </div>
+                        <div class="insight-stat">
+                            <span class="stat-value">87%</span>
+                            <span class="stat-label">Implemented</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Dubai Store Locations Map -->
+        <section class="map-section">
+            <div class="section-header">
+                <h3><i class="fas fa-map-marked-alt"></i> Dubai Store Locations & Footfall Heatmap</h3>
+                <p>Real-time customer density and store performance across Dubai</p>
+            </div>
+            
+            <div class="map-container">
+                <div class="map-header">
+                    <div class="map-controls">
+                        <button class="map-btn active" data-layer="footfall">
+                            <i class="fas fa-fire"></i> Footfall Heatmap
+                        </button>
+                        <button class="map-btn" data-layer="revenue">
+                            <i class="fas fa-money-bill-wave"></i> Revenue Zones
+                        </button>
+                        <button class="map-btn" data-layer="stores">
+                            <i class="fas fa-store"></i> Store Locations
+                        </button>
+                        <button class="map-btn" data-layer="traffic">
+                            <i class="fas fa-car"></i> Traffic Patterns
+                        </button>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color high"></div>
+                            <span>High Footfall</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color medium"></div>
+                            <span>Medium</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color low"></div>
+                            <span>Low</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-wrapper">
+                    <div id="dubaiMap"></div>
+                    <div class="map-overlay">
+                        <div class="overlay-content">
+                            <h4><i class="fas fa-filter"></i> Filter Stores</h4>
+                            <div class="filter-options">
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" checked id="filterMalls">
+                                    <span class="checkmark"></span>
+                                    Shopping Malls
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" checked id="filterDowntown">
+                                    <span class="checkmark"></span>
+                                    Downtown
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" checked id="filterMarina">
+                                    <span class="checkmark"></span>
+                                    Marina
+                                </label>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" checked id="filterAirport">
+                                    <span class="checkmark"></span>
+                                    Airport
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-stats">
+                    <div class="store-stat">
+                        <div class="stat-value">14</div>
+                        <div class="stat-label">Stores in Dubai</div>
+                    </div>
+                    <div class="store-stat">
+                        <div class="stat-value">42K</div>
+                        <div class="stat-label">Daily Customers</div>
+                    </div>
+                    <div class="store-stat">
+                        <div class="stat-value">AED 1.2M</div>
+                        <div class="stat-label">Daily Revenue</div>
+                    </div>
+                    <div class="store-stat">
+                        <div class="stat-value">#1</div>
+                        <div class="stat-label">Dubai Mall Rank</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="starbucks.png" alt="Starbucks" class="footer-logo">
+                    <div>
+                        <h4>Starbucks Dubai Mall</h4>
+                        <p>AI-Powered Operations Dashboard</p>
+                        <p class="footer-info">Dubai Mall, Financial Center Road, Dubai, UAE</p>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h5>Operations</h5>
+                        <a href="#">Live Dashboard</a>
+                        <a href="#">Performance Reports</a>
+                        <a href="#">Staff Management</a>
+                    </div>
+                    <div class="link-group">
+                        <h5>Analytics</h5>
+                        <a href="#">Sales Trends</a>
+                        <a href="#">Customer Insights</a>
+                        <a href="#">Inventory Analysis</a>
+                    </div>
+                    <div class="link-group">
+                        <h5>System</h5>
+                        <a href="#">Settings</a>
+                        <a href="#">API Documentation</a>
+                        <a href="#">Support</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="copyright">
+                    <i class="fas fa-copyright"></i> 2024 Starbucks Corporation. All rights reserved.
+                    <span class="separator">|</span>
+                    <i class="fas fa-shield-alt"></i> Data encrypted and secured
+                    <span class="separator">|</span>
+                    <i class="fas fa-sync-alt"></i> Last system sync: <span id="syncTime">--:--:--</span>
+                </p>
+                <div class="system-status">
+                    <div class="status-item">
+                        <div class="status-dot active"></div>
+                        <span>AI System</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-dot active"></div>
+                        <span>Database</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-dot active"></div>
+                        <span>API Services</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Emergency Modal -->
+    <div class="modal" id="emergencyModal">
+        <div class="modal-content">
+            <div class="modal-header emergency">
+                <h3><i class="fas fa-exclamation-triangle"></i> Emergency Protocol Activated</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="emergency-alert">
+                    <div class="alert-icon">
+                        <i class="fas fa-siren"></i>
+                    </div>
+                    <div class="alert-content">
+                        <h4>Critical Bottleneck Detected</h4>
+                        <p>Order wait times have exceeded 5 minutes. Immediate action required.</p>
+                    </div>
+                </div>
+                <div class="emergency-actions">
+                    <h5>Recommended Actions:</h5>
+                    <ul>
+                        <li>Deploy additional barista to order counter immediately</li>
+                        <li>Activate mobile-only ordering queue</li>
+                        <li>Redirect customers to alternative pickup stations</li>
+                        <li>Notify store manager for manual intervention</li>
+                    </ul>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-primary" onclick="activateEmergencyProtocol()">
+                        <i class="fas fa-play"></i> Activate Protocol
+                    </button>
+                    <button class="btn-secondary" onclick="closeModal()">
+                        Dismiss Alert
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Insight Modal -->
+    <div class="modal" id="insightModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Detailed Analysis</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
